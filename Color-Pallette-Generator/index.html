@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 </head>
 <body>
+    <!-- Dynamic palette-driven ambient background -->
     <div class="bg-ambient" aria-hidden="true">
         <span class="blob blob-1"></span>
         <span class="blob blob-2"></span>
@@ -16,14 +17,71 @@
     </div>
     <div class="bg-pattern" aria-hidden="true"></div>
 
-    <main class="container">
+    <!-- SVG filters for Color Blindness Simulator -->
+    <svg class="svg-filters" aria-hidden="true" focusable="false">
+        <defs>
+            <filter id="cb-protanopia">
+                <feColorMatrix type="matrix" values="
+                    0.567 0.433 0     0 0
+                    0.558 0.442 0     0 0
+                    0     0.242 0.758 0 0
+                    0     0     0     1 0" />
+            </filter>
+            <filter id="cb-deuteranopia">
+                <feColorMatrix type="matrix" values="
+                    0.625 0.375 0   0 0
+                    0.7   0.3   0   0 0
+                    0     0.3   0.7 0 0
+                    0     0     0   1 0" />
+            </filter>
+            <filter id="cb-tritanopia">
+                <feColorMatrix type="matrix" values="
+                    0.95 0.05  0     0 0
+                    0    0.433 0.567 0 0
+                    0    0.475 0.525 0 0
+                    0    0     0     1 0" />
+            </filter>
+        </defs>
+    </svg>
+
+    <main class="container" id="drop-zone">
+        <div class="drop-overlay" id="drop-overlay" aria-hidden="true">
+            <i class="fas fa-image"></i>
+            <span>Drop an image to extract its palette</span>
+        </div>
+
         <header class="app-header">
-            <div>
+            <div class="title-block">
                 <h1>Color Palette Generator</h1>
-                <p class="subtitle">Press <kbd>Space</kbd> to generate &middot; Click a swatch to copy &middot; Lock favorites to keep them</p>
+                <p class="subtitle">
+                    <kbd>Space</kbd> generate &middot; Click swatch to copy &middot; Drag cards to reorder &middot; Drop an image to extract
+                </p>
+            </div>
+            <div class="header-actions">
+                <button id="favorites-btn" class="action-btn" type="button" title="Saved Favorites" aria-label="Saved Favorites">
+                    <i class="far fa-heart"></i>
+                    <span>Favorites</span>
+                    <span class="badge-count" id="favorites-count" hidden>0</span>
+                </button>
+                <button id="share-btn" class="action-btn" type="button" title="Copy shareable link" aria-label="Copy shareable link">
+                    <i class="fas fa-link"></i>
+                    <span>Share</span>
+                </button>
+                <button id="export-btn" class="action-btn primary-outline" type="button" title="Export palette" aria-label="Export palette">
+                    <i class="fas fa-download"></i>
+                    <span>Export</span>
+                </button>
+                <button id="reset-btn" class="action-btn danger-outline" type="button" title="Reset settings and palette to default" aria-label="Reset to default">
+                    <i class="fas fa-rotate-left"></i>
+                    <span>Reset</span>
+                </button>
+                <button id="theme-toggle-btn" class="icon-btn" type="button" title="Toggle dark/light card theme" aria-label="Toggle dark/light card theme">
+                    <i class="fas fa-moon"></i>
+                </button>
             </div>
         </header>
 
+        <!-- Primary generation toolbar -->
         <section class="toolbar" aria-label="Palette controls">
             <div class="toolbar-group primary-actions">
                 <button id="generate-btn" type="button">
@@ -75,8 +133,136 @@
             </div>
         </section>
 
-        <section class="palette-container" aria-label="Generated color palette"></section>
+        <!-- Secondary utility bar -->
+        <section class="sub-toolbar" aria-label="Display and tools">
+            <div class="toolbar-group">
+                <div class="segmented" id="format-switcher" role="group" aria-label="Color format">
+                    <button type="button" class="seg-btn active" data-format="hex">HEX</button>
+                    <button type="button" class="seg-btn" data-format="rgb">RGB</button>
+                    <button type="button" class="seg-btn" data-format="hsl">HSL</button>
+                    <button type="button" class="seg-btn" data-format="oklch">OKLCH</button>
+                </div>
+            </div>
+
+            <div class="toolbar-group">
+                <label class="inline-select" title="Color blindness simulator">
+                    <i class="far fa-eye"></i>
+                    <select id="vision-select" aria-label="Color blindness simulator">
+                        <option value="none" selected>Normal Vision</option>
+                        <option value="protanopia">Protanopia</option>
+                        <option value="deuteranopia">Deuteranopia</option>
+                        <option value="tritanopia">Tritanopia</option>
+                    </select>
+                </label>
+
+                <input id="image-upload-input" type="file" accept="image/*" hidden />
+                <button id="extract-img-btn" class="chip-btn" type="button" title="Extract palette from image">
+                    <i class="fas fa-image"></i>
+                    <span>From Image</span>
+                </button>
+
+                <button id="preview-toggle-btn" class="chip-btn" type="button" aria-pressed="false" title="Toggle live UI preview">
+                    <i class="fas fa-desktop"></i>
+                    <span>UI Preview</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Swatches grid -->
+        <section class="palette-container" id="palette-container" aria-label="Generated color palette"></section>
+
+        <!-- Collapsible Live UI Preview -->
+        <section class="ui-preview-section" id="ui-preview-section" hidden aria-label="Live UI preview">
+            <div class="preview-header">
+                <h2><i class="fas fa-layer-group"></i> Live UI Preview</h2>
+                <span class="preview-note">Previewing your palette across navigation, cards, badges &amp; CTAs</span>
+            </div>
+            <div class="preview-frame" id="preview-frame">
+                <div class="pv-nav">
+                    <div class="pv-brand">
+                        <span class="pv-dot"></span>
+                        <strong>StudioFlow</strong>
+                    </div>
+                    <div class="pv-nav-links">
+                        <span>Overview</span>
+                        <span>Projects</span>
+                        <button type="button" class="pv-nav-btn">Get Started</button>
+                    </div>
+                </div>
+                <div class="pv-body">
+                    <div class="pv-hero">
+                        <span class="pv-badge">New Release</span>
+                        <h3>Design harmonious interfaces faster</h3>
+                        <p>Your active colors automatically drive headings, accents, buttons, and cards so you can test hierarchy in context.</p>
+                        <div class="pv-cta-row">
+                            <button type="button" class="pv-btn-primary">Primary Action</button>
+                            <button type="button" class="pv-btn-secondary">Learn More</button>
+                        </div>
+                    </div>
+                    <div class="pv-stats">
+                        <div class="pv-stat-card">
+                            <span class="pv-stat-label">Contrast</span>
+                            <strong class="pv-stat-value">WCAG AA</strong>
+                            <div class="pv-bar"><span class="pv-bar-fill"></span></div>
+                        </div>
+                        <div class="pv-stat-card pv-accent-card">
+                            <span class="pv-stat-label">Active Swatches</span>
+                            <strong class="pv-stat-value" id="pv-swatch-count">5 Colors</strong>
+                            <div class="pv-mini-dots" id="pv-mini-dots"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
     </main>
+
+    <!-- Export Modal -->
+    <div class="modal-backdrop" id="export-modal" hidden role="dialog" aria-modal="true" aria-labelledby="export-title">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="export-title"><i class="fas fa-download"></i> Export Palette</h2>
+                <button class="icon-btn modal-close" type="button" data-close="export-modal" aria-label="Close export modal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-tabs" role="tablist">
+                <button type="button" class="tab-btn active" role="tab" data-export-tab="css">CSS Variables</button>
+                <button type="button" class="tab-btn" role="tab" data-export-tab="tailwind">Tailwind</button>
+                <button type="button" class="tab-btn" role="tab" data-export-tab="json">JSON</button>
+            </div>
+            <pre class="code-output"><code id="export-code"></code></pre>
+            <div class="modal-footer">
+                <button id="download-png-btn" class="action-btn" type="button">
+                    <i class="fas fa-file-image"></i>
+                    <span>Download PNG</span>
+                </button>
+                <button id="copy-export-btn" class="action-btn primary-fill" type="button">
+                    <i class="far fa-copy"></i>
+                    <span>Copy Code</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Favorites Modal -->
+    <div class="modal-backdrop" id="favorites-modal" hidden role="dialog" aria-modal="true" aria-labelledby="favorites-title">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="favorites-title"><i class="fas fa-heart"></i> Saved Favorites</h2>
+                <button class="icon-btn modal-close" type="button" data-close="favorites-modal" aria-label="Close favorites modal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="save-favorite-form" class="save-fav-form">
+                <input id="favorite-name-input" type="text" maxlength="40" placeholder="Name this palette (e.g. Ocean Dusk)" aria-label="Palette name" />
+                <button type="submit" class="action-btn primary-fill">
+                    <i class="fas fa-bookmark"></i>
+                    <span>Save Current</span>
+                </button>
+            </form>
+            <div id="favorites-list" class="favorites-list"></div>
+        </div>
+    </div>
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
     <script src="script.js"></script>
