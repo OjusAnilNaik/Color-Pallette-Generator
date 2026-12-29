@@ -8,63 +8,76 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 </head>
 <body>
-    <div class="container">
-        <h1>Color Palette Generator</h1>
-        <div class="controls">
-            <button id="generate-btn" type="button">
-                <i class="fas fa-sync-alt"></i>
-                Generate Palette
-            </button>
-            <span class="hint">or press <kbd>Space</kbd></span>
-        </div>
-
-        <div class="palette-container">
-            <!--COLOR BOX 1-->
-            <div class="color-box">
-               <div class="color" style="background: #e1f5fe;"></div>
-               <div class="color-info">
-                  <span class="hex-value">#E1F5FE</span>
-                  <i class="far fa-copy copy-btn" title="Copy to clipboard"></i>
-               </div>
-            </div>
-
-            <!--COLOR BOX 2-->
-            <div class="color-box">
-               <div class="color" style="background: #bef5fc;"></div>
-               <div class="color-info">
-                  <span class="hex-value">#BEF5FC</span>
-                  <i class="far fa-copy copy-btn" title="Copy to clipboard"></i>
-               </div>
-            </div>
-
-            <!--COLOR BOX 3-->
-            <div class="color-box">
-               <div class="color" style="background: #81d4fa;"></div>
-               <div class="color-info">
-                  <span class="hex-value">#81D4FA</span>
-                  <i class="far fa-copy copy-btn" title="Copy to clipboard"></i>
-               </div>
-            </div>
-
-            <!--COLOR BOX 4-->
-            <div class="color-box">
-               <div class="color" style="background: #4fc3f7;"></div>
-               <div class="color-info">
-                  <span class="hex-value">#4FC3F7</span>
-                  <i class="far fa-copy copy-btn" title="Copy to clipboard"></i>
-               </div>
-            </div>
-
-            <!--COLOR BOX 5-->
-            <div class="color-box">
-               <div class="color" style="background: #29b6f6;"></div>
-               <div class="color-info">
-                  <span class="hex-value">#29B6F6</span>
-                  <i class="far fa-copy copy-btn" title="Copy to clipboard"></i>
-               </div>
-            </div>
-        </div>
+    <div class="bg-ambient" aria-hidden="true">
+        <span class="blob blob-1"></span>
+        <span class="blob blob-2"></span>
+        <span class="blob blob-3"></span>
+        <span class="blob blob-4"></span>
     </div>
+    <div class="bg-pattern" aria-hidden="true"></div>
+
+    <main class="container">
+        <header class="app-header">
+            <div>
+                <h1>Color Palette Generator</h1>
+                <p class="subtitle">Press <kbd>Space</kbd> to generate &middot; Click a swatch to copy &middot; Lock favorites to keep them</p>
+            </div>
+        </header>
+
+        <section class="toolbar" aria-label="Palette controls">
+            <div class="toolbar-group primary-actions">
+                <button id="generate-btn" type="button">
+                    <i class="fas fa-sync-alt"></i>
+                    <span>Generate</span>
+                </button>
+                <div class="history-controls" role="group" aria-label="History">
+                    <button id="undo-btn" class="icon-btn" type="button" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>
+                        <i class="fas fa-undo"></i>
+                    </button>
+                    <button id="redo-btn" class="icon-btn" type="button" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>
+                        <i class="fas fa-redo"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="toolbar-group selectors">
+                <label class="control-field">
+                    <span>Harmony</span>
+                    <select id="harmony-select" aria-label="Color harmony mode">
+                        <option value="random">Random</option>
+                        <option value="analogous" selected>Analogous</option>
+                        <option value="monochromatic">Monochromatic</option>
+                        <option value="complementary">Complementary</option>
+                        <option value="split-complementary">Split-Complementary</option>
+                        <option value="triadic">Triadic</option>
+                    </select>
+                </label>
+
+                <label class="control-field">
+                    <span>Mood</span>
+                    <select id="mood-select" aria-label="Color mood preset">
+                        <option value="balanced" selected>Balanced</option>
+                        <option value="pastel">Pastel</option>
+                        <option value="vibrant">Vibrant</option>
+                        <option value="muted">Dark / Muted</option>
+                    </select>
+                </label>
+
+                <div class="size-control" role="group" aria-label="Palette size">
+                    <button id="remove-color-btn" class="icon-btn" type="button" title="Remove color" aria-label="Remove color">
+                        <i class="fas fa-minus"></i>
+                    </button>
+                    <span id="palette-count" aria-live="polite">5</span>
+                    <button id="add-color-btn" class="icon-btn" type="button" title="Add color" aria-label="Add color">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section class="palette-container" aria-label="Generated color palette"></section>
+    </main>
+
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
     <script src="script.js"></script>
 </body>
