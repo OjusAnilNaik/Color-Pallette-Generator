@@ -1,7 +1,5 @@
 # Color-Pallette-Generator
 
-# Color Palette Generator
-
 ## Overview
 
 Color Palette Generator is a mini project that helps users generate, explore, and manage attractive color combinations. It provides different color harmony options, mood settings, and color formats to make palette creation easier.
