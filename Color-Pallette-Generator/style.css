@@ -1,5 +1,5 @@
 /*BASIC RESET*/
-@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@200..700&family=Roboto:ital,wght@0,100..900;1,100..900&family=Science+Gothic:wght@100..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@200..700&display=swap');
 
 * {
     margin : 0px; 
@@ -46,6 +46,14 @@ h1::after {
     border-radius: 2px;
 }
 
+.controls {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 2rem;
+}
+
 #generate-btn {
     border-radius: 50px;
     padding: 0.8rem 1.5rem;
@@ -54,8 +62,11 @@ h1::after {
     border: none;
     cursor: pointer;
     font-weight: 500;
-    margin-bottom: 2rem;
     font-size: 1rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 #generate-btn:hover {
@@ -67,7 +78,22 @@ h1::after {
     transform: translateY(0px);
 }
 
-.pallette-container {
+.hint {
+    color: #64748b;
+    font-size: 0.9rem;
+}
+
+.hint kbd {
+    background-color: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    padding: 0.1rem 0.45rem;
+    font-size: 0.85rem;
+    color: #334155;
+    box-shadow: 0 1px 0 #cbd5e1;
+}
+
+.palette-container {
     display: grid;
     gap: 1rem;
     grid-template-columns: repeat(auto-fit,minmax(130px,1fr));
@@ -113,8 +139,34 @@ h1::after {
     color: #667eea;
 }
 
+.toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(16px);
+    background-color: #1e293b;
+    color: #f8fafc;
+    padding: 0.65rem 1.25rem;
+    border-radius: 999px;
+    font-size: 0.95rem;
+    letter-spacing: 0.4px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+.toast.error {
+    background-color: #dc2626;
+}
+
 @media (max-width: 768px) {
-    .pallette-container {
+    .palette-container {
         grid-template-columns: repeat(auto-fit,minmax(100px, 1fr));
     }
 }
